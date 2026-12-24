@@ -2,7 +2,7 @@
  * A drop-down list: one button and a list of options.
  * The focus stays on the button; the active option is named with aria-activedescendant.
  */
-export function createDropdown({ root, options, onChange }) {
+export function createDropdown({ root, options, lang = false, onChange }) {
   const button = root.querySelector('[role="combobox"]');
   const list = root.querySelector('[role="listbox"]');
   const text = button.querySelector('[data-value]');
@@ -13,7 +13,7 @@ export function createDropdown({ root, options, onChange }) {
     const item = document.createElement('li');
     item.id = `${list.id}-${value}`;
     item.setAttribute('role', 'option');
-    item.lang = value;
+    if (lang) item.lang = value;
     item.textContent = label;
     item.addEventListener('click', () => choose(i));
     item.addEventListener('pointermove', () => setActive(i));
@@ -74,5 +74,19 @@ export function createDropdown({ root, options, onChange }) {
     }
   });
 
-  return { show: (value) => show(options.findIndex((option) => option.value === value)) };
+  return {
+    show: (value) => show(options.findIndex((option) => option.value === value)),
+    /** New texts after a change of the language. */
+    rename(getLabel) {
+      options.forEach((option, i) => {
+        option.label = getLabel(option.value);
+        items[i].textContent = option.label;
+      });
+      text.textContent = options[selected].label;
+    },
+    disable(isDisabled) {
+      button.disabled = isDisabled;
+      if (isDisabled) toggle(false);
+    },
+  };
 }

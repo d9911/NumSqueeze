@@ -30,6 +30,8 @@
   top: calc(100% + 0.5rem);
   right: 0;
   min-width: 100%;
+  max-height: min(60svh, 22rem);
+  overflow-y: auto;
   padding: 0.4rem;
   border: 2px solid var(--ink);
   border-radius: 24px;
@@ -49,7 +51,7 @@
   cursor: pointer;
 }
 
-/* The chosen language is marked with an orange. */
+/* The chosen option is marked with an orange. */
 .dropdown__list li::before {
   width: 14px;
   height: 14px;
@@ -64,4 +66,9 @@
 
 .dropdown__list li[data-active] {
   background: var(--lemon);
+}
+
+.dropdown--left .dropdown__list {
+  right: auto;
+  left: 0;
 }

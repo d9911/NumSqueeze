@@ -1,6 +1,5 @@
 // Features do not import each other; this file is the only place where they meet.
 import { createBenchmark } from '../features/benchmark/benchmark.js';
-import { createSorter } from '../features/bubble-sort/bubble-sort.js';
 import { squeeze, unsqueeze } from '../features/codec/domain/codec.js';
 import { countSets, rankSet, unrankSet } from '../features/codec/domain/combinations.js';
 import { parseNumbers } from '../features/codec/domain/parse.js';
@@ -8,10 +7,16 @@ import { createDesignPrompt } from '../features/design-prompt/design-prompt.js';
 import { createLanguage } from '../features/language/language.js';
 import { createPress, fruitColor } from '../features/press/press.js';
 import { createShelf } from '../features/shelf/shelf.js';
+import { SORTS } from '../features/sorting/domain/sorts.js';
+import { createRace } from '../features/sorting/race.js';
+import { createSorter } from '../features/sorting/sorter.js';
 import { createWorkbench, PRESETS } from '../features/workbench/workbench.js';
+import { createDropdown } from '../shared/dropdown.js';
 
 let current;
 let benchmark;
+let race;
+let method = 'merge';
 const button = document.querySelector('#squeeze');
 const sortButton = document.querySelector('#sort');
 const sortStatus = document.querySelector('[data-sort-status]');
@@ -20,29 +25,43 @@ const language = createLanguage({
   onChange() {
     stopSort();
     readNumbers(workbench.getText(), { keepHeap: true });
+    methods.rename((name) => translate(`sort_${name}`));
     renderButton();
     benchmark.render();
+    race.render();
   },
 });
 const { translate, formatNumber } = language;
 const press = createPress(document.querySelector('.press'));
 const workbench = createWorkbench({ root: document.querySelector('#workbench'), translate, onNumbers: readNumbers, onString: readString });
 
-const sorter = createSorter({
-  onStep({ values, comparisons, swaps, pair }) {
-    press.show(values, pair);
-    showSortStatus('sort_running', { comparisons, swaps });
+const methods = createDropdown({
+  root: document.querySelector('#method'),
+  options: Object.keys(SORTS).map((name) => ({ value: name, label: translate(`sort_${name}`) })),
+  onChange(name) {
+    method = name;
+    stopSort();
+    showSortStatus();
   },
-  onEnd({ values, comparisons, swaps }) {
+});
+methods.show(method);
+
+const sorter = createSorter({
+  onStep({ values, comparisons, now }) {
+    press.show(values, now);
+    showSortStatus('sort_running', comparisons);
+  },
+  onEnd({ values, comparisons }) {
     takeOrder(values);
-    showSortStatus('sort_done', { comparisons, swaps });
+    showSortStatus('sort_done', comparisons);
   },
 });
 
-function showSortStatus(key, counts) {
-  // The running counter is only for the eyes; a screen reader hears the result.
-  sortStatus.setAttribute('aria-live', key === 'sort_done' ? 'polite' : 'off');
-  sortStatus.textContent = key ? translate(key).replace(/\{(\w+)\}/g, (_, name) => formatNumber(counts[name])) : '';
+/** Before a sort the line explains the chosen method, later it counts. */
+function showSortStatus(key = `about_${method}`, count = 0) {
+  // The running counter is only for the eyes; a screen reader hears the rest.
+  sortStatus.setAttribute('aria-live', key === 'sort_running' ? 'off' : 'polite');
+  sortStatus.textContent = translate(key).replace('{n}', formatNumber(count));
 }
 
 /** A new order of the same numbers: the string stays as it was. */
@@ -63,6 +82,7 @@ function renderButton() {
   button.textContent = translate(press.isSqueezed() ? 'release' : 'squeeze');
   sortButton.textContent = translate(sorter.isRunning() ? 'sort_stop' : 'sort');
   sortButton.disabled = button.disabled || press.isSqueezed();
+  methods.disable(sortButton.disabled);
 }
 
 function showResult() {
@@ -77,7 +97,7 @@ function showResult() {
 
 function readNumbers(input, { keepHeap = false } = {}) {
   sorter.stop();
-  showSortStatus('');
+  showSortStatus();
   const { numbers, error, detail } = parseNumbers(input);
   button.disabled = Boolean(error);
   if (error) {
@@ -105,7 +125,7 @@ function readString(text) {
 
 button.addEventListener('click', () => {
   stopSort();
-  showSortStatus('');
+  showSortStatus();
   if (press.isSqueezed()) {
     const sorted = unsqueeze(current.text);
     press.release(sorted);
@@ -116,7 +136,7 @@ button.addEventListener('click', () => {
 
 sortButton.addEventListener('click', () => {
   if (sorter.isRunning()) stopSort();
-  else sorter.start(current.numbers);
+  else sorter.start(method, current.numbers);
   renderButton();
 });
 
@@ -124,4 +144,5 @@ workbench.setNumbers(PRESETS.thousand());
 readNumbers(workbench.getText());
 createShelf({ root: document.querySelector('#shelf'), countSets, rankSet, unrankSet, fruitColor });
 benchmark = createBenchmark({ root: document.querySelector('#benchmark'), squeeze, unsqueeze, translate, formatNumber });
+race = createRace({ root: document.querySelector('#race'), translate, formatNumber, fruitColor });
 createDesignPrompt({ translate });

@@ -1,0 +1,67 @@
+.band--night {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.band--night :focus-visible {
+  outline-color: var(--lemon);
+}
+
+.race__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 1.75rem 0 2.5rem;
+}
+
+.race__bar p {
+  min-height: 1.5em;
+  color: var(--lemon);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.lanes {
+  display: grid;
+  gap: 2.75rem clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.lanes li {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto 1fr auto auto;
+}
+
+.lanes h3 {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.lanes canvas {
+  width: 100%;
+  height: 130px;
+  margin: 0.9rem 0 0.6rem;
+}
+
+.lane__count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lanes li[data-first] .lane__count {
+  color: var(--lemon);
+}
+
+@media (min-width: 700px) {
+  .lanes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1100px) {
+  .lanes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

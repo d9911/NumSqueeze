@@ -20,7 +20,7 @@
 - Squeezes 5 to 1000 numbers from 1 to 300; repeats are allowed.
 - Restores the numbers from the string. The order is not kept: they come back in ascending order.
 - Shows every number as a fruit: the heap turns into a bottle with the string on its label.
-- Sorts the heap with bubble sort, counts comparisons and swaps, and shows that the string does not depend on the order.
+- Sorts the heap with six methods to choose from and runs a race of all six on the same numbers.
 - Explains the method with a shelf of 20 jars one can touch.
 - Checks itself on ten kinds of sets right in the browser.
 - Names the exact word that does not fit and refuses a damaged string.
@@ -45,9 +45,20 @@
 
 For 1000 numbers there are C(1299, 1000) ≈ 5.92 × 10^302 sets, a number of 303 digits. This is why the string never exceeds 156 characters.
 
-### Bubble sort
+## Sorts
 
-Two neighbours are compared; if the left one is larger, they change places. One pass moves the largest number to the end, so `n` numbers need at most `n × (n − 1) / 2` comparisons: 10 for five numbers and 499,500 for a thousand. The sort is only for the eyes: the string is the same before and after it.
+![The race](docs/race.png)
+
+| Method | How it works | 60 numbers | 1000 numbers |
+| --- | --- | ---: | ---: |
+| Merge | splits in half again and again, joins the halves | 282 | 8,709 |
+| Shell | insertion with large steps that get smaller | 400 | 14,365 |
+| Quick | smaller to the left, larger to the right | 451 | 12,354 |
+| Heap | a pyramid that gives away its top | 524 | 16,852 |
+| Insertion | puts each number in its place among the finished ones | 966 | 248,514 |
+| Bubble | swaps neighbours | 1,690 | 496,213 |
+
+The figures are comparisons, the average of 20 sets of random numbers. Bubble sort does not split anything and needs up to `n × (n − 1) / 2` comparisons; merge and quick sort work on ever smaller parts, so they are dozens of times faster on a thousand numbers. The string does not depend on the order, so it is the same before and after any sort.
 
 ## Results
 
@@ -80,7 +91,7 @@ src/
   app/                     entry point that connects the features, global styles
   features/codec/          the method: combinations, string, input
   features/press/          heap, bottle and their motion
-  features/bubble-sort/    sorting of the heap step by step
+  features/sorting/        six sorting methods, sorting of the heap, race
   features/workbench/      numbers, string, way back
   features/shelf/          model of the method
   features/benchmark/      ten checks

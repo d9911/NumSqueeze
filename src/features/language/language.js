@@ -1,5 +1,5 @@
+import { createDropdown } from '../../shared/dropdown.js';
 import { storage } from '../../shared/storage.js';
-import { createDropdown } from './dropdown.js';
 import en from './locales/en.js';
 import es from './locales/es.js';
 import ru from './locales/ru.js';
@@ -26,6 +26,7 @@ export function createLanguage({ root, onChange }) {
 
   const dropdown = createDropdown({
     root,
+    lang: true,
     options: Object.entries(NAMES).map(([value, label]) => ({ value, label })),
     onChange(value) {
       code = value;

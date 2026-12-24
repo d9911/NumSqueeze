@@ -57,7 +57,7 @@
 }
 
 .press__words .press__status {
-  max-width: none;
+  max-width: 62ch;
   min-height: 1.6em;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;

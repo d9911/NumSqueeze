@@ -20,7 +20,7 @@
 - Comprime de 5 a 1000 números del 1 al 300; se permiten repeticiones.
 - Recupera los números de la cadena. El orden no se guarda: vuelven en orden ascendente.
 - Muestra cada número como una fruta: el montón se convierte en una botella con la cadena en la etiqueta.
-- Ordena el montón por burbuja, cuenta comparaciones y cambios y muestra que la cadena no depende del orden.
+- Ordena el montón con seis métodos a elegir y hace una carrera de los seis con los mismos números.
 - Explica el método con un estante de 20 frascos que se puede tocar.
 - Se comprueba con diez tipos de conjuntos en el propio navegador.
 - Indica la palabra que no sirve y rechaza una cadena dañada.
@@ -45,9 +45,20 @@
 
 Para 1000 números existen C(1299, 1000) ≈ 5,92 × 10^302 conjuntos, un número de 303 cifras. Por eso la cadena nunca pasa de 156 caracteres.
 
-### Ordenación por burbuja
+## Ordenaciones
 
-Se comparan dos vecinos; si el izquierdo es mayor, cambian de lugar. En una pasada el número más grande llega al final, por eso `n` números necesitan como máximo `n × (n − 1) / 2` comparaciones: 10 para cinco números y 499 500 para mil. La ordenación es solo para la vista: la cadena es la misma antes y después.
+![La carrera](race.png)
+
+| Método | Cómo funciona | 60 números | 1000 números |
+| --- | --- | ---: | ---: |
+| Mezcla | divide por la mitad una y otra vez y une las mitades | 282 | 8 709 |
+| Shell | inserción con pasos grandes que se reducen | 400 | 14 365 |
+| Rápida | menores a la izquierda, mayores a la derecha | 451 | 12 354 |
+| Montículo | una pirámide que entrega su cima | 524 | 16 852 |
+| Inserción | coloca cada número entre los ya ordenados | 966 | 248 514 |
+| Burbuja | intercambia vecinos | 1 690 | 496 213 |
+
+Las cifras son comparaciones, la media de 20 conjuntos de números al azar. La burbuja no divide nada y necesita hasta `n × (n − 1) / 2` comparaciones. La mezcla y la rápida trabajan con partes cada vez más pequeñas, por eso con mil números son decenas de veces más rápidas. La cadena no depende del orden y es la misma después de cualquier ordenación.
 
 ## Resultados
 
@@ -80,7 +91,7 @@ src/
   app/                     punto de entrada que conecta las funciones, estilos globales
   features/codec/          el método: combinaciones, cadena, entrada
   features/press/          montón, botella y su movimiento
-  features/bubble-sort/    ordenación del montón paso a paso
+  features/sorting/        seis métodos, ordenación del montón, carrera
   features/workbench/      números, cadena, camino de vuelta
   features/shelf/          modelo del método
   features/benchmark/      diez pruebas

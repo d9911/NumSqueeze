@@ -32,7 +32,7 @@ export function createPress(root) {
   let isSqueezed = false;
   let progress = 0;
   let frame = 0;
-  let pair = null;
+  let now = null;
   let size = { width: 0, height: 0 };
 
   /** Finds the largest fruit with which the whole heap fits into the free part of the scene. */
@@ -101,12 +101,15 @@ export function createPress(root) {
       if (t >= 1) continue;
       const { x, y } = places[i];
       const lift = Math.sin(t * Math.PI) * size.height * 0.12;
+      // The part a sort is not working on is dimmed.
+      context.globalAlpha = now && (i < now[2] || i > now[3]) ? 0.62 : 1;
       drawFruit(numbers[i], x + (neck.x - x) * t, y + (neck.y - y) * t - lift, radius * (1 - t * 0.75));
     }
-    if (pair) {
+    context.globalAlpha = 1;
+    if (now) {
       context.strokeStyle = '#ffffff';
       context.lineWidth = Math.max(2, radius * 0.18);
-      for (const i of pair) {
+      for (const i of now.slice(0, 2)) {
         context.beginPath();
         context.arc(places[i].x, places[i].y, radius, 0, Math.PI * 2);
         context.stroke();
@@ -145,21 +148,21 @@ export function createPress(root) {
     fill(values) {
       cancelAnimationFrame(frame);
       numbers = values;
-      pair = null;
+      now = null;
       isSqueezed = false;
       progress = 0;
       label.textContent = '';
       arrange();
       draw();
     },
-    /** The same fruit in a new order; the two that are being compared get a white ring. */
-    show(values, compared = null) {
+    /** The same fruit in a new order. `step` is [two compared places, first and last place of the working part]. */
+    show(values, step = null) {
       numbers = values;
-      pair = compared;
+      now = step;
       draw();
     },
     squeeze(text) {
-      pair = null;
+      now = null;
       isSqueezed = true;
       label.textContent = text;
       const middle = numbers.reduce((sum, value) => sum + value, 0) / numbers.length;

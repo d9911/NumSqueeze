@@ -9,9 +9,10 @@
     <link rel="stylesheet" href="src/app/styles/tokens.css" />
     <link rel="stylesheet" href="src/app/styles/base.css" />
     <link rel="stylesheet" href="src/app/styles/layout.css" />
-    <link rel="stylesheet" href="src/features/language/dropdown.css" />
+    <link rel="stylesheet" href="src/shared/dropdown.css" />
     <link rel="stylesheet" href="src/features/press/press.css" />
     <link rel="stylesheet" href="src/features/workbench/workbench.css" />
+    <link rel="stylesheet" href="src/features/sorting/sorting.css" />
     <link rel="stylesheet" href="src/features/shelf/shelf.css" />
     <link rel="stylesheet" href="src/features/benchmark/benchmark.css" />
     <script type="module" src="src/app/main.js"></script>
@@ -60,7 +61,12 @@
         <p data-i18n="intro">Каждый фрукт это число от 1 до 300. Выжмите гору в короткую строку, а потом верните все числа обратно.</p>
         <div class="press__buttons">
           <button class="button button--main" id="squeeze" type="button" disabled>Выжать</button>
-          <button class="button" id="sort" type="button" disabled>Сортировать пузырьком</button>
+          <button class="button" id="sort" type="button" disabled>Сортировать</button>
+          <div class="dropdown dropdown--left" id="method">
+            <span class="sr-only" id="method-label" data-i18n="sort_method">Способ сортировки</span>
+            <button class="button dropdown__button" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="method-list" aria-labelledby="method-label method-value"><span id="method-value" data-value>Слияние</span></button>
+            <ul class="dropdown__list" id="method-list" role="listbox" aria-labelledby="method-label" hidden></ul>
+          </div>
         </div>
         <p class="press__status" data-sort-status></p>
       </div>
@@ -111,6 +117,16 @@
             </form>
           </div>
         </div>
+      </section>
+
+      <section class="band band--night" id="race">
+        <h2 data-i18n="race_title">Гонка сортировок</h2>
+        <p data-i18n="race_text">Шесть способов получают одни и те же 60 чисел и делают одинаковое число сравнений в секунду. Белые столбцы сравниваются сейчас, яркая часть показывает, с каким куском идёт работа.</p>
+        <div class="race__bar">
+          <button class="button" type="button" data-start>Начать гонку</button>
+          <p data-race-status role="status"></p>
+        </div>
+        <ol class="lanes" data-lanes></ol>
       </section>
 
       <section class="band band--pink" id="shelf">
