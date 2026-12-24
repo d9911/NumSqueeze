@@ -33,7 +33,8 @@ The data are fruit and the result is juice. The first screen shows the whole inp
 
 - Squeezing takes 2.1s: fruit leaves from the top row, flies along a low arc and shrinks at the neck, while the level rises. The way back is the same film in reverse, a third faster.
 - Sorting is shown on the heap itself: the two fruits being compared have a white ring, the rest of the heap outside the working part is dimmed, and a counter runs under the buttons. Five fruits take a few seconds, a thousand about nine.
-- A race stands on its own dark band `#2a0f18`: six lanes with 60 bars each, coloured like the fruit. The compared bars are white, the working part is bright, the winner's line turns lemon.
+- A race stands on its own dark band `#2a0f18`: twelve lanes in two groups with 60 bars each, coloured like the fruit. The places being looked at are white, the working part is bright, the winner's line turns lemon.
+- A quiz stands on an orange band `#ff9a3d`: a film of bars in a dark frame with a radius of 20px and four round buttons. A right answer turns leaf green, a wrong one turns berry and is struck through, so colour is not the only sign.
 - A pressed button is slightly flattened. Nothing moves by itself. Reduced motion shows the result at once.
 
 ## Accessibility

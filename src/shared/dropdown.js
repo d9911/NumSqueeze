@@ -27,6 +27,10 @@ export function createDropdown({ root, options, lang = false, onChange }) {
     active = index;
     items.forEach((item, i) => item.toggleAttribute('data-active', i === index));
     button.setAttribute('aria-activedescendant', items[index].id);
+    // Only the list is scrolled, never the page.
+    const { offsetTop, offsetHeight } = items[index];
+    if (offsetTop < list.scrollTop) list.scrollTop = offsetTop;
+    else if (offsetTop + offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = offsetTop + offsetHeight - list.clientHeight;
   }
 
   function toggle(open) {

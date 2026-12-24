@@ -120,6 +120,21 @@
   display: none;
 }
 
+/* Doubled class: stronger than the common width of the buttons here. */
+.press__words .button.button--icon {
+  width: 58px;
+  min-width: 0;
+  padding: 0;
+}
+
+.button--icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
 @media (max-width: 760px) {
   .press__words .button {
     min-width: 0;
@@ -128,11 +143,26 @@
   }
 
   .press__words .press__status {
-    min-height: 3em;
+    min-height: 4.6em;
+  }
+
+  .press__words .button.button--icon {
+    width: 50px;
+  }
+
+  .press__buttons {
+    gap: 0.5rem;
   }
 
   .bottle {
     right: 0.5rem;
     height: min(40svh, 330px);
+  }
+}
+
+/* The narrowest phones need more height for the words and the heap. */
+@media (max-width: 360px) {
+  .press {
+    min-height: 820px;
   }
 }

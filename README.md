@@ -20,7 +20,8 @@
 - Squeezes 5 to 1000 numbers from 1 to 300; repeats are allowed.
 - Restores the numbers from the string. The order is not kept: they come back in ascending order.
 - Shows every number as a fruit: the heap turns into a bottle with the string on its label.
-- Sorts the heap with six methods to choose from and runs a race of all six on the same numbers.
+- Sorts the heap with twelve methods to choose from, shuffles it again, and runs a race of all twelve on the same numbers.
+- Asks eight questions, as at an interview: which sort is working on the screen, which is stable, which stays within O(n log n). A cheat sheet stands below.
 - Explains the method with a shelf of 20 jars one can touch.
 - Checks itself on ten kinds of sets right in the browser.
 - Names the exact word that does not fit and refuses a damaged string.
@@ -49,16 +50,30 @@ For 1000 numbers there are C(1299, 1000) ≈ 5.92 × 10^302 sets, a number of 30
 
 ![The race](docs/race.png)
 
-| Method | How it works | 60 numbers | 1000 numbers |
-| --- | --- | ---: | ---: |
-| Merge | splits in half again and again, joins the halves | 282 | 8,709 |
-| Shell | insertion with large steps that get smaller | 400 | 14,365 |
-| Quick | smaller to the left, larger to the right | 451 | 12,354 |
-| Heap | a pyramid that gives away its top | 524 | 16,852 |
-| Insertion | puts each number in its place among the finished ones | 966 | 248,514 |
-| Bubble | swaps neighbours | 1,690 | 496,213 |
+| Sort | 60 numbers | 1000 numbers | Worst case |
+| --- | ---: | ---: | --- |
+| Counting | 416 | 2,300 | O(n + k) |
+| Radix | 360 | 6,000 | O(d · n) |
+| Merge | 281 | 8,705 | O(n log n) |
+| Quick | 453 | 12,426 | O(n²) |
+| Shell | 392 | 14,206 | O(n²) |
+| Heap | 526 | 16,850 | O(n log n) |
+| Comb | 608 | 21,710 | O(n²) |
+| Insertion | 942 | 249,126 | O(n²) |
+| Cocktail | 1,230 | 332,749 | O(n²) |
+| Bubble | 1,660 | 496,111 | O(n²) |
+| Gnome | 1,828 | 497,258 | O(n²) |
+| Selection | 1,770 | 499,500 | O(n²) |
 
-The figures are comparisons, the average of 20 sets of random numbers. Bubble sort does not split anything and needs up to `n × (n − 1) / 2` comparisons; merge and quick sort work on ever smaller parts, so they are dozens of times faster on a thousand numbers. The string does not depend on the order, so it is the same before and after any sort.
+The figures are steps, the average of 20 sets of random numbers. A step is one comparison; counting and radix sort do not compare, so for them it is one look at a number or a counter.
+
+- **Among the sorts that compare, merge needs the fewest steps.** It splits the numbers in half again and again.
+- **Counting sort wins on a thousand numbers and loses to merge on sixty:** it has to look through all the possible values from 1 to 300 in any case.
+- **Bubble, gnome and selection sort are the slowest.** They split nothing.
+
+The string does not depend on the order, so it is the same before and after any sort.
+
+![The quiz and the cheat sheet](docs/quiz.png)
 
 ## Results
 
@@ -91,7 +106,8 @@ src/
   app/                     entry point that connects the features, global styles
   features/codec/          the method: combinations, string, input
   features/press/          heap, bottle and their motion
-  features/sorting/        six sorting methods, sorting of the heap, race
+  features/sorting/        twelve sorts, facts about them, sorting of the heap, race
+  features/quiz/           interview questions and drawings to recognise
   features/workbench/      numbers, string, way back
   features/shelf/          model of the method
   features/benchmark/      ten checks

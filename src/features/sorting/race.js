@@ -1,13 +1,16 @@
-import { countComparisons, createSort, SORTS } from './domain/sorts.js';
+import { drawBars } from './bars.js';
+import { FACTS } from './domain/facts.js';
+import { countSteps, createSort, RARE, SORTS } from './domain/sorts.js';
 import { runFrames } from './sorter.js';
 
 const SIZE = 60;
 const MAX = 300;
 const LONGEST_MS = 9000;
 
-/** All methods sort the same numbers side by side, with the same number of comparisons per second. */
+/** All methods sort the same numbers side by side, with the same number of steps per second. */
 export function createRace({ root, translate, formatNumber, fruitColor }) {
-  const list = root.querySelector('[data-lanes]');
+  const known = root.querySelector('[data-lanes="known"]');
+  const rare = root.querySelector('[data-lanes="rare"]');
   const button = root.querySelector('[data-start]');
   const status = root.querySelector('[data-race-status]');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,38 +23,23 @@ export function createRace({ root, translate, formatNumber, fruitColor }) {
     const text = document.createElement('p');
     const canvas = document.createElement('canvas');
     const count = document.createElement('p');
+    const worst = document.createElement('p');
     count.className = 'lane__count';
+    worst.className = 'lane__worst';
     canvas.setAttribute('aria-hidden', 'true');
-    lane.append(title, text, canvas, count);
-    list.append(lane);
-    return { name, lane, title, text, canvas, count, sort: null, place: 0 };
+    lane.append(title, text, worst, canvas, count);
+    (RARE.includes(name) ? rare : known).append(lane);
+    return { name, lane, title, text, worst, canvas, count, sort: null, place: 0 };
   });
 
-  function draw({ canvas, sort }) {
-    const ratio = Math.min(2, devicePixelRatio || 1);
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
-    if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
-    const context = canvas.getContext('2d');
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
-    const step = width / SIZE;
-    const [a, b, from, to] = sort.now ?? [-1, -1, 0, SIZE];
-    sort.values.forEach((value, i) => {
-      const length = 6 + (value / MAX) * (height - 6);
-      context.globalAlpha = i >= from && i <= to ? 1 : 0.3;
-      context.fillStyle = i === a || i === b ? '#ffffff' : fruitColor(value);
-      context.fillRect(i * step, height - length, Math.max(1, step - 1.5), length);
-    });
-    context.globalAlpha = 1;
-  }
+  const draw = ({ canvas, sort }) => drawBars(canvas, sort, fruitColor);
 
   function render() {
-    for (const { name, title, text, count, sort, place } of lanes) {
+    for (const { name, title, text, worst, count, sort, place } of lanes) {
       title.textContent = translate(`sort_${name}`);
       text.textContent = translate(`about_${name}`);
-      const amount = translate('comparisons').replace('{n}', formatNumber(sort.comparisons));
+      worst.textContent = translate('worst_case').replace('{o}', FACTS[name].worst);
+      const amount = translate('steps').replace('{n}', formatNumber(sort.steps));
       count.textContent = place ? `${translate('place').replace('{n}', place)} ${amount}` : amount;
     }
     button.textContent = translate(isFinished ? 'race_again' : 'race_start');
@@ -72,9 +60,9 @@ export function createRace({ root, translate, formatNumber, fruitColor }) {
   }
 
   function finish(finished) {
-    // Methods that needed the same number of comparisons share the place.
+    // Methods that needed the same number of steps share the place.
     for (const lane of finished) {
-      lane.place = 1 + lanes.filter(({ sort, place }) => place && sort.comparisons < lane.sort.comparisons).length;
+      lane.place = 1 + lanes.filter(({ sort, place }) => place && sort.steps < lane.sort.steps).length;
       lane.lane.toggleAttribute('data-first', lane.place === 1);
     }
   }
@@ -82,7 +70,7 @@ export function createRace({ root, translate, formatNumber, fruitColor }) {
   function start() {
     cancel();
     const numbers = prepare();
-    const slowest = Math.max(...lanes.map(({ name }) => countComparisons(name, numbers)));
+    const slowest = Math.max(...lanes.map(({ name }) => countSteps(name, numbers)));
     const perMs = slowest / LONGEST_MS;
     let due = 0;
     cancel = runFrames((passed) => {
@@ -95,7 +83,7 @@ export function createRace({ root, translate, formatNumber, fruitColor }) {
           lane.sort.step(steps);
           draw(lane);
         }
-        const finished = running.filter(({ sort }) => sort.isDone).sort((x, y) => x.sort.comparisons - y.sort.comparisons);
+        const finished = running.filter(({ sort }) => sort.isDone).sort((x, y) => x.sort.steps - y.sort.steps);
         for (const lane of finished) finish([lane]);
         isFinished = lanes.every(({ sort }) => sort.isDone);
         render();
@@ -105,7 +93,7 @@ export function createRace({ root, translate, formatNumber, fruitColor }) {
   }
 
   button.addEventListener('click', start);
-  new ResizeObserver(() => lanes.forEach(draw)).observe(list);
+  new ResizeObserver(() => lanes.forEach(draw)).observe(known);
   prepare();
   return { render };
 }

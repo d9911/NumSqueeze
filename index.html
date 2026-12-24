@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="src/features/sorting/sorting.css" />
     <link rel="stylesheet" href="src/features/shelf/shelf.css" />
     <link rel="stylesheet" href="src/features/benchmark/benchmark.css" />
+    <link rel="stylesheet" href="src/features/quiz/quiz.css" />
     <script type="module" src="src/app/main.js"></script>
     <meta name="theme-color" content="#0f5c40" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -64,9 +65,12 @@
           <button class="button" id="sort" type="button" disabled>Сортировать</button>
           <div class="dropdown dropdown--left" id="method">
             <span class="sr-only" id="method-label" data-i18n="sort_method">Способ сортировки</span>
-            <button class="button dropdown__button" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="method-list" aria-labelledby="method-label method-value"><span id="method-value" data-value>Слияние</span></button>
+            <button class="button dropdown__button" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="method-list" aria-labelledby="method-label method-value"><span id="method-value" data-value>Пузырьком</span></button>
             <ul class="dropdown__list" id="method-list" role="listbox" aria-labelledby="method-label" hidden></ul>
           </div>
+          <button class="button button--icon" id="shuffle" type="button" aria-label="Перемешать числа" title="Перемешать числа" data-i18n-label="shuffle" disabled>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 7h3.500c2 0 3.200 1 4.300 2.700l2.400 4.600C14.300 16 15.500 17 17.500 17H21M3 17h3.500c2 0 3.200-1 4.300-2.700l2.400-4.600C14.300 8 15.500 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3" /></svg>
+          </button>
         </div>
         <p class="press__status" data-sort-status></p>
       </div>
@@ -121,12 +125,38 @@
 
       <section class="band band--night" id="race">
         <h2 data-i18n="race_title">Гонка сортировок</h2>
-        <p data-i18n="race_text">Шесть способов получают одни и те же 60 чисел и делают одинаковое число сравнений в секунду. Белые столбцы сравниваются сейчас, яркая часть показывает, с каким куском идёт работа.</p>
+        <p data-i18n="race_text">Двенадцать способов получают одни и те же 60 чисел и делают одинаковое число шагов в секунду. Шаг это одно сравнение, а у подсчёта и поразрядной, которые не сравнивают, один взгляд на число или счётчик. Белым отмечено то, на что способ смотрит сейчас, яркой остаётся часть, с которой он работает.</p>
         <div class="race__bar">
           <button class="button" type="button" data-start>Начать гонку</button>
           <p data-race-status role="status"></p>
         </div>
-        <ol class="lanes" data-lanes></ol>
+        <h3 class="lanes__title" data-i18n="group_known">С собеседований</h3>
+        <ol class="lanes" data-lanes="known"></ol>
+        <h3 class="lanes__title" data-i18n="group_rare">Редкие гости</h3>
+        <ol class="lanes" data-lanes="rare"></ol>
+      </section>
+
+      <section class="band band--orange" id="quiz">
+        <h2 data-i18n="quiz_title">Угадайте сортировку</h2>
+        <p data-i18n="quiz_text">Восемь вопросов, как на собеседовании. В половине из них алгоритм работает прямо на экране, но имени не называет.</p>
+        <div class="quiz">
+          <p class="quiz__step" data-step></p>
+          <h3 class="quiz__question" data-question tabindex="-1"></h3>
+          <canvas data-film role="img" aria-label="Работа неизвестной сортировки" data-i18n-label="quiz_film"></canvas>
+          <div class="quiz__options" data-options></div>
+          <p class="quiz__answer" data-answer role="status"></p>
+          <button class="button button--main" type="button" data-next hidden></button>
+        </div>
+        <div class="facts">
+          <h3 data-i18n="facts_title">Шпаргалка</h3>
+          <div class="table" tabindex="0" role="region" aria-label="Шпаргалка" data-i18n-label="facts_title">
+            <table>
+              <thead><tr><th scope="col" data-i18n="sort_method">Способ сортировки</th><th scope="col" data-i18n="col_best">Лучший случай</th><th scope="col" data-i18n="col_average">Средний</th><th scope="col" data-i18n="col_worst">Худший</th><th scope="col" data-i18n="col_memory">Память</th><th scope="col" data-i18n="col_stable">Устойчивая</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p data-i18n="facts_note">n: сколько чисел, k: сколько разных значений возможно, d: сколько цифр в числе. Пузырьковая здесь с проверкой «уже готово», Шелла с шагом, который делится пополам. Устойчивая сортировка не меняет порядок равных элементов.</p>
+        </div>
       </section>
 
       <section class="band band--pink" id="shelf">

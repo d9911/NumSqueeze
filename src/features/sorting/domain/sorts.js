@@ -1,5 +1,6 @@
-// Every method changes the array in place and gives back one step per comparison:
-// [the two compared places, the first and the last place of the part it works on now].
+// Every method changes the array in place and gives back its steps one by one:
+// [the two places it looks at, the first and the last place of the part it works on now].
+// A step is one comparison. Counting and radix sort do not compare, so their step is one look at a number or a counter.
 
 function swap(values, a, b) {
   [values[a], values[b]] = [values[b], values[a]];
@@ -113,14 +114,129 @@ function* heap(values) {
   }
 }
 
-export const SORTS = { merge, quick, heap, shell, insertion, bubble };
+/** Finds the smallest value of the rest and puts it at the start. */
+function* selection(values) {
+  const last = values.length - 1;
+  for (let start = 0; start < last; start++) {
+    let smallest = start;
+    for (let i = start + 1; i <= last; i++) {
+      yield [smallest, i, start, last];
+      if (values[i] < values[smallest]) smallest = i;
+    }
+    swap(values, start, smallest);
+  }
+}
 
-/** A sort that can be stopped after any number of comparisons. The input is not changed. */
+/**
+ * Real programs write the result into a new array. Here the needed value changes places with the one that stands there,
+ * so all the values stay on the screen.
+ */
+function place(values, at, value) {
+  swap(values, at, values.indexOf(value, at));
+}
+
+/** Counts how many times every value occurs and writes the values out by these counts. */
+function* counting(values) {
+  const last = values.length - 1;
+  const counts = [];
+  for (let i = 0; i <= last; i++) {
+    yield [i, i, 0, last];
+    counts[values[i]] = (counts[values[i]] ?? 0) + 1;
+  }
+  let at = 0;
+  for (let value = 1; value < counts.length; value++) {
+    yield [Math.min(at, last), Math.min(at, last), Math.min(at, last), last];
+    for (let left = counts[value] ?? 0; left > 0; left--) {
+      yield [at, at, at, last];
+      place(values, at++, value);
+    }
+  }
+}
+
+/** Sorts by the last digit, then by the one before it, and so on. */
+function* radix(values) {
+  const last = values.length - 1;
+  const largest = values.reduce((most, value) => Math.max(most, value), 0);
+  for (let unit = 1; unit <= largest; unit *= 10) {
+    const boxes = Array.from({ length: 10 }, () => []);
+    for (let i = 0; i <= last; i++) {
+      yield [i, i, 0, last];
+      boxes[Math.floor(values[i] / unit) % 10].push(values[i]);
+    }
+    let at = 0;
+    for (const value of boxes.flat()) {
+      yield [at, at, at, last];
+      place(values, at++, value);
+    }
+  }
+}
+
+/** Walks like a gnome along flower pots: swaps two wrong ones and steps back, otherwise steps forward. */
+function* gnome(values) {
+  let i = 1;
+  while (i < values.length) {
+    yield [i - 1, i, 0, values.length - 1];
+    if (values[i - 1] <= values[i]) i++;
+    else {
+      swap(values, i - 1, i);
+      i = Math.max(1, i - 1);
+    }
+  }
+}
+
+/** Bubble sort that goes to the right and back to the left, like a shaker. */
+function* cocktail(values) {
+  let from = 0;
+  let to = values.length - 1;
+  while (from < to) {
+    let lastSwap = from;
+    for (let i = from; i < to; i++) {
+      yield [i, i + 1, from, to];
+      if (values[i] > values[i + 1]) {
+        swap(values, i, i + 1);
+        lastSwap = i;
+      }
+    }
+    to = lastSwap;
+    for (let i = to; i > from; i--) {
+      yield [i - 1, i, from, to];
+      if (values[i - 1] > values[i]) {
+        swap(values, i - 1, i);
+        lastSwap = i;
+      }
+    }
+    if (lastSwap === to) return;
+    from = lastSwap;
+  }
+}
+
+/** Bubble sort with a large gap between the compared values; every pass makes the gap 1.3 times smaller. */
+function* comb(values) {
+  let gap = values.length;
+  let isSwapped = true;
+  while (gap > 1 || isSwapped) {
+    gap = Math.max(1, Math.floor(gap / 1.3));
+    isSwapped = false;
+    for (let i = 0; i + gap < values.length; i++) {
+      yield [i, i + gap, 0, values.length - 1];
+      if (values[i] > values[i + gap]) {
+        swap(values, i, i + gap);
+        isSwapped = true;
+      }
+    }
+  }
+}
+
+export const SORTS = { bubble, insertion, selection, merge, quick, heap, counting, shell, gnome, cocktail, comb, radix };
+/** Rarely asked about and rarely seen. */
+export const RARE = ['gnome', 'cocktail', 'comb', 'radix'];
+
+/** A sort that can be stopped after any number of steps. The input is not changed. */
 export function createSort(name, input) {
   const values = [...input];
-  const steps = SORTS[name](values);
-  const state = { values, comparisons: 0, isDone: false, now: null };
-  let next = steps.next();
+  const run = SORTS[name](values);
+  const state = { values, steps: 0, isDone: false, now: null };
+  let next = run.next();
 
   function settle() {
     state.isDone = Boolean(next.done);
@@ -129,8 +245,8 @@ export function createSort(name, input) {
 
   state.step = (count = 1) => {
     for (let i = 0; i < count && !next.done; i++) {
-      next = steps.next();
-      state.comparisons++;
+      next = run.next();
+      state.steps++;
     }
     settle();
     return state;
@@ -139,4 +255,4 @@ export function createSort(name, input) {
   return state;
 }
 
-export const countComparisons = (name, input) => createSort(name, input).step(Infinity).comparisons;
+export const countSteps = (name, input) => createSort(name, input).step(Infinity).steps;

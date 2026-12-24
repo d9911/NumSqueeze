@@ -20,7 +20,8 @@
 - Comprime de 5 a 1000 números del 1 al 300; se permiten repeticiones.
 - Recupera los números de la cadena. El orden no se guarda: vuelven en orden ascendente.
 - Muestra cada número como una fruta: el montón se convierte en una botella con la cadena en la etiqueta.
-- Ordena el montón con seis métodos a elegir y hace una carrera de los seis con los mismos números.
+- Ordena el montón con doce métodos a elegir, lo mezcla de nuevo y hace una carrera de los doce con los mismos números.
+- Hace ocho preguntas, como en una entrevista: qué ordenación trabaja en la pantalla, cuál es estable, cuál se mantiene en O(n log n). Debajo hay una chuleta.
 - Explica el método con un estante de 20 frascos que se puede tocar.
 - Se comprueba con diez tipos de conjuntos en el propio navegador.
 - Indica la palabra que no sirve y rechaza una cadena dañada.
@@ -49,16 +50,30 @@ Para 1000 números existen C(1299, 1000) ≈ 5,92 × 10^302 conjuntos, un númer
 
 ![La carrera](race.png)
 
-| Método | Cómo funciona | 60 números | 1000 números |
-| --- | --- | ---: | ---: |
-| Mezcla | divide por la mitad una y otra vez y une las mitades | 282 | 8 709 |
-| Shell | inserción con pasos grandes que se reducen | 400 | 14 365 |
-| Rápida | menores a la izquierda, mayores a la derecha | 451 | 12 354 |
-| Montículo | una pirámide que entrega su cima | 524 | 16 852 |
-| Inserción | coloca cada número entre los ya ordenados | 966 | 248 514 |
-| Burbuja | intercambia vecinos | 1 690 | 496 213 |
+| Ordenación | 60 números | 1000 números | Peor caso |
+| --- | ---: | ---: | --- |
+| Conteo | 416 | 2 300 | O(n + k) |
+| Radix | 360 | 6 000 | O(d · n) |
+| Mezcla | 281 | 8 705 | O(n log n) |
+| Rápida | 453 | 12 426 | O(n²) |
+| Shell | 392 | 14 206 | O(n²) |
+| Montículo | 526 | 16 850 | O(n log n) |
+| Peine | 608 | 21 710 | O(n²) |
+| Inserción | 942 | 249 126 | O(n²) |
+| Cóctel | 1 230 | 332 749 | O(n²) |
+| Burbuja | 1 660 | 496 111 | O(n²) |
+| Gnomo | 1 828 | 497 258 | O(n²) |
+| Selección | 1 770 | 499 500 | O(n²) |
 
-Las cifras son comparaciones, la media de 20 conjuntos de números al azar. La burbuja no divide nada y necesita hasta `n × (n − 1) / 2` comparaciones. La mezcla y la rápida trabajan con partes cada vez más pequeñas, por eso con mil números son decenas de veces más rápidas. La cadena no depende del orden y es la misma después de cualquier ordenación.
+Las cifras son pasos, la media de 20 conjuntos de números al azar. Un paso es una comparación; conteo y radix no comparan, así que para ellos es una mirada a un número o a un contador.
+
+- **Entre las que comparan, la mezcla necesita menos pasos.** Divide los números por la mitad una y otra vez.
+- **El conteo gana con mil números y pierde contra la mezcla con sesenta:** en cualquier caso debe recorrer todos los valores posibles del 1 al 300.
+- **Burbuja, gnomo y selección son las más lentas.** No dividen nada.
+
+La cadena no depende del orden y es la misma después de cualquier ordenación.
+
+![Las preguntas y la chuleta](quiz.png)
 
 ## Resultados
 
@@ -91,7 +106,8 @@ src/
   app/                     punto de entrada que conecta las funciones, estilos globales
   features/codec/          el método: combinaciones, cadena, entrada
   features/press/          montón, botella y su movimiento
-  features/sorting/        seis métodos, ordenación del montón, carrera
+  features/sorting/        doce ordenaciones, datos sobre ellas, montón, carrera
+  features/quiz/           preguntas de entrevista y dibujos para reconocer
   features/workbench/      números, cadena, camino de vuelta
   features/shelf/          modelo del método
   features/benchmark/      diez pruebas

@@ -7,18 +7,27 @@ import { createDesignPrompt } from '../features/design-prompt/design-prompt.js';
 import { createLanguage } from '../features/language/language.js';
 import { createPress, fruitColor } from '../features/press/press.js';
 import { createShelf } from '../features/shelf/shelf.js';
-import { SORTS } from '../features/sorting/domain/sorts.js';
+import { createQuiz } from '../features/quiz/quiz.js';
+import { FACTS } from '../features/sorting/domain/facts.js';
+import { createSort, SORTS } from '../features/sorting/domain/sorts.js';
+import { drawBars } from '../features/sorting/bars.js';
+import { createFactsTable } from '../features/sorting/facts-table.js';
 import { createRace } from '../features/sorting/race.js';
-import { createSorter } from '../features/sorting/sorter.js';
+import { createSorter, runFrames } from '../features/sorting/sorter.js';
 import { createWorkbench, PRESETS } from '../features/workbench/workbench.js';
 import { createDropdown } from '../shared/dropdown.js';
 
 let current;
 let benchmark;
 let race;
-let method = 'merge';
+let quiz;
+let factsTable;
+let method = 'bubble';
+/** The heap is in order because a sort has just finished, not because such numbers were typed. */
+let isJustSorted = false;
 const button = document.querySelector('#squeeze');
 const sortButton = document.querySelector('#sort');
+const shuffleButton = document.querySelector('#shuffle');
 const sortStatus = document.querySelector('[data-sort-status]');
 const language = createLanguage({
   root: document.querySelector('#language'),
@@ -29,6 +38,8 @@ const language = createLanguage({
     renderButton();
     benchmark.render();
     race.render();
+    quiz.render();
+    factsTable.render();
   },
 });
 const { translate, formatNumber } = language;
@@ -41,19 +52,21 @@ const methods = createDropdown({
   onChange(name) {
     method = name;
     stopSort();
+    if (isJustSorted) shuffleHeap();
     showSortStatus();
   },
 });
 methods.show(method);
 
 const sorter = createSorter({
-  onStep({ values, comparisons, now }) {
+  onStep({ values, steps, now }) {
     press.show(values, now);
-    showSortStatus('sort_running', comparisons);
+    if (sorter.isSorting()) showSortStatus('sort_running', steps);
   },
-  onEnd({ values, comparisons }) {
+  onEnd({ values, steps }) {
     takeOrder(values);
-    showSortStatus('sort_done', comparisons);
+    isJustSorted = true;
+    showSortStatus('sort_done', steps);
   },
 });
 
@@ -66,8 +79,24 @@ function showSortStatus(key = `about_${method}`, count = 0) {
 
 /** A new order of the same numbers: the string stays as it was. */
 function takeOrder(values) {
+  isJustSorted = false;
   current.numbers = [...values];
   workbench.setNumbers(values);
+  renderButton();
+}
+
+function shuffleHeap(then = () => {}) {
+  isJustSorted = false;
+  showSortStatus();
+  sorter.shuffle(current.numbers, (values) => {
+    takeOrder(values);
+    then();
+  });
+  renderButton();
+}
+
+function startSort() {
+  sorter.start(method, current.numbers);
   renderButton();
 }
 
@@ -80,8 +109,9 @@ function stopSort() {
 
 function renderButton() {
   button.textContent = translate(press.isSqueezed() ? 'release' : 'squeeze');
-  sortButton.textContent = translate(sorter.isRunning() ? 'sort_stop' : 'sort');
+  sortButton.textContent = translate(sorter.isSorting() ? 'sort_stop' : 'sort');
   sortButton.disabled = button.disabled || press.isSqueezed();
+  shuffleButton.disabled = sortButton.disabled;
   methods.disable(sortButton.disabled);
 }
 
@@ -97,6 +127,7 @@ function showResult() {
 
 function readNumbers(input, { keepHeap = false } = {}) {
   sorter.stop();
+  isJustSorted = false;
   showSortStatus();
   const { numbers, error, detail } = parseNumbers(input);
   button.disabled = Boolean(error);
@@ -135,9 +166,19 @@ button.addEventListener('click', () => {
 });
 
 sortButton.addEventListener('click', () => {
-  if (sorter.isRunning()) stopSort();
-  else sorter.start(method, current.numbers);
+  if (sorter.isSorting()) stopSort();
+  else {
+    stopSort();
+    // A second press after a finished sort shows the work again.
+    if (isJustSorted) shuffleHeap(startSort);
+    else startSort();
+  }
   renderButton();
+});
+
+shuffleButton.addEventListener('click', () => {
+  stopSort();
+  shuffleHeap();
 });
 
 workbench.setNumbers(PRESETS.thousand());
@@ -145,4 +186,6 @@ readNumbers(workbench.getText());
 createShelf({ root: document.querySelector('#shelf'), countSets, rankSet, unrankSet, fruitColor });
 benchmark = createBenchmark({ root: document.querySelector('#benchmark'), squeeze, unsqueeze, translate, formatNumber });
 race = createRace({ root: document.querySelector('#race'), translate, formatNumber, fruitColor });
+factsTable = createFactsTable({ root: document.querySelector('.facts'), translate });
+quiz = createQuiz({ root: document.querySelector('.quiz'), facts: FACTS, translate, createSort, drawBars: (canvas, sort) => drawBars(canvas, sort, fruitColor), runFrames });
 createDesignPrompt({ translate });

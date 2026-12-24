@@ -1,0 +1,102 @@
+.band--orange {
+  background: #ff9a3d;
+}
+
+.quiz {
+  display: grid;
+  max-width: 54rem;
+  gap: 1.1rem;
+  margin-top: 2rem;
+}
+
+.quiz__step {
+  font-weight: 600;
+}
+
+.quiz__question {
+  margin: 0;
+  outline: none;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.quiz canvas {
+  width: 100%;
+  height: clamp(170px, 26vw, 260px);
+  border: 14px solid var(--ink);
+  border-radius: 20px;
+  background: var(--ink);
+}
+
+.quiz__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.quiz__options .button {
+  min-height: 56px;
+  font-size: 1.1rem;
+}
+
+.quiz__options .button:disabled {
+  opacity: 1;
+}
+
+.quiz__options .button:disabled:not([data-result]) {
+  background: transparent;
+}
+
+.quiz__options [data-result='right'] {
+  background: var(--leaf);
+  color: var(--paper);
+}
+
+.quiz__options [data-result='wrong'] {
+  background: var(--berry);
+  color: var(--paper);
+  text-decoration: line-through;
+}
+
+.quiz__answer {
+  max-width: 62ch;
+  min-height: 4.6em;
+  font-size: 1.125rem;
+}
+
+.quiz [data-next] {
+  justify-self: start;
+}
+
+.facts {
+  margin-top: 3.5rem;
+}
+
+.facts h3 {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.facts .table {
+  margin: 1rem 0;
+}
+
+.facts thead th,
+.facts tbody td:nth-child(4) {
+  color: inherit;
+}
+
+.facts td {
+  white-space: nowrap;
+}
+
+.facts tbody tr {
+  border-color: rgb(42 15 24 / 0.35);
+}
+
+.facts > p {
+  max-width: 70ch;
+}

@@ -21,7 +21,10 @@ export function createLanguage({ root, onChange }) {
     document.title = translate('page_title');
     dropdown.show(code);
     for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = translate(node.dataset.i18n);
-    for (const node of document.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label', translate(node.dataset.i18nLabel));
+    for (const node of document.querySelectorAll('[data-i18n-label]')) {
+      node.setAttribute('aria-label', translate(node.dataset.i18nLabel));
+      if (node.title) node.title = translate(node.dataset.i18nLabel);
+    }
   }
 
   const dropdown = createDropdown({
