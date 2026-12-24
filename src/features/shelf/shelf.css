@@ -1,0 +1,110 @@
+.shelf__pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin: 2rem 0;
+}
+
+.shelf__pick div {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.shelf__pick p {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.shelf__pick strong {
+  display: inline-block;
+  min-width: 2ch;
+  font-family: var(--display);
+  font-size: 2.6rem;
+  font-weight: 400;
+  vertical-align: -0.12em;
+}
+
+.drop {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fruit);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.drop--big {
+  width: 68px;
+  height: 68px;
+  border: 3px solid var(--ink);
+  font-size: 1.75rem;
+}
+
+.drop--big:active {
+  transform: scale(0.92);
+}
+
+/* The planks of the shelf are the lower borders of the jars, so they follow any number of columns. */
+.jars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  row-gap: 1.25rem;
+}
+
+.jars li {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0 6px;
+  border-bottom: 10px solid var(--berry);
+}
+
+.jars li > span {
+  display: flex;
+  width: 100%;
+  max-width: 92px;
+  min-height: 62px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  padding-bottom: 8px;
+  border-radius: 12px 12px 6px 6px;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.jars b {
+  order: -1;
+}
+
+.jars li[data-chosen] > span {
+  background: var(--paper);
+  outline: 4px solid var(--ink);
+}
+
+.jars li[data-chosen] b {
+  padding: 0 0.6rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.shelf__notes {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 1100px) {
+  .jars {
+    grid-template-columns: repeat(10, 1fr);
+  }
+
+  .shelf__notes {
+    grid-template-columns: 1fr 1fr;
+  }
+}

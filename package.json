@@ -1,35 +1,26 @@
 {
-  "name": "array-compression-task-sys-tech",
-  "description": "",
+  "name": "num-squeeze",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.0.1",
+  "description": "Packs up to 1000 whole numbers from 1 to 300 into a short string and brings them back.",
   "type": "module",
-  "scripts": {},
-  "dependencies": {},
-  "devDependencies": {},
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "check": "node .github/scripts/check-site.mjs",
+    "test": "node --test"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/d9911/array-compression.git"
+    "url": "git+https://github.com/d9911/NumSqueeze.git"
   },
   "author": {
     "name": "Denis Gutsuliak",
     "email": "admin@d9911.org",
-    "url": "https://t.me/d9911/"
+    "url": "https://d9911.org/"
   },
-  "contributors": [
-    {
-      "name": "Denis Gutsuliak",
-      "email": "admin@d9911.org",
-      "url": "https://t.me/d9911/"
-    }
-  ],
   "license": "GPL-3.0-or-later",
-  "engines": {
-    "node": ">=18.0.0",
-    "npm": ">=8.0.0"
-  },
   "bugs": {
-    "url": "https://github.com/d9911/array-compression/issues"
+    "url": "https://github.com/d9911/NumSqueeze/issues"
   },
-  "homepage": "https://github.com/d9911/array-compression#readme"
+  "homepage": "https://numsqueeze.d9911.org/"
 }

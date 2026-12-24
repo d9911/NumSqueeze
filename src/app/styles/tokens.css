@@ -1,0 +1,17 @@
+:root {
+  --leaf: #0f5c40;
+  --leaf-deep: #0b3b2b;
+  --lemon: #ffd84a;
+  --pink: #ffb7c0;
+  --paper: #ffffff;
+  --ink: #2a0f18;
+  --berry: #b31244;
+  --juice: #ff991c;
+
+  --display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --font: 'Rubik', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --page: 1240px;
+  --gutter: clamp(1.1rem, 4vw, 3.5rem);
+  color-scheme: light;
+}

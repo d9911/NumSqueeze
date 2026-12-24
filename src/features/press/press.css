@@ -1,0 +1,138 @@
+.press {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--leaf);
+  color: var(--paper);
+}
+
+.press canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.press__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem var(--gutter) 0;
+}
+
+.brand {
+  font-family: var(--display);
+  font-size: clamp(1rem, 5vw, 1.35rem);
+}
+
+.press__words {
+  position: relative;
+  display: grid;
+  max-width: 47rem;
+  justify-items: start;
+  gap: 1rem;
+  margin: clamp(0.75rem, 3svh, 2.25rem) var(--gutter) 0;
+}
+
+.press h1 {
+  font-family: var(--display);
+  font-size: clamp(2rem, min(6vw, 10svh), 5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.press__words p {
+  max-width: 44ch;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+}
+
+.press__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.press__words .press__status {
+  max-width: none;
+  min-height: 1.6em;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.press__words .button {
+  min-width: 11rem;
+  min-height: 58px;
+  border-color: var(--paper);
+  font-size: 1.25rem;
+}
+
+.press :focus-visible {
+  outline-color: var(--lemon);
+}
+
+.bottle {
+  position: absolute;
+  right: clamp(0.75rem, 6vw, 7rem);
+  bottom: 0;
+  height: min(74svh, 660px);
+  aspect-ratio: 200 / 420;
+  container-type: inline-size;
+}
+
+.bottle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bottle__glass {
+  fill: rgb(255 255 255 / 0.2);
+}
+
+.bottle__juice {
+  fill: var(--juice);
+  transform: translateY(calc((1 - var(--level, 0)) * 360px));
+}
+
+.bottle__light {
+  fill: rgb(255 255 255 / 0.45);
+}
+
+.bottle__rim {
+  fill: var(--paper);
+}
+
+.bottle__label {
+  position: absolute;
+  inset: 50% 8% auto;
+  padding: 0.7em;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 4.9cqw / 1.35 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.bottle__label:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .press__words .button {
+    min-width: 0;
+    min-height: 50px;
+    font-size: 1.05rem;
+  }
+
+  .press__words .press__status {
+    min-height: 3em;
+  }
+
+  .bottle {
+    right: 0.5rem;
+    height: min(40svh, 330px);
+  }
+}

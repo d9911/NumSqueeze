@@ -1,85 +1,163 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Сжатие массива чисел (Combinadics)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>NumSqueeze: тысяча чисел в 156 символах</title>
+    <meta name="description" content="Сожмите до 1000 чисел от 1 до 300 в короткую строку и верните их обратно. Всё считается в браузере." />
+    <link rel="stylesheet" href="src/fonts/fonts.css" />
+    <link rel="stylesheet" href="src/app/styles/tokens.css" />
+    <link rel="stylesheet" href="src/app/styles/base.css" />
+    <link rel="stylesheet" href="src/app/styles/layout.css" />
+    <link rel="stylesheet" href="src/features/language/dropdown.css" />
+    <link rel="stylesheet" href="src/features/press/press.css" />
+    <link rel="stylesheet" href="src/features/workbench/workbench.css" />
+    <link rel="stylesheet" href="src/features/shelf/shelf.css" />
+    <link rel="stylesheet" href="src/features/benchmark/benchmark.css" />
+    <script type="module" src="src/app/main.js"></script>
+    <meta name="theme-color" content="#0f5c40" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://numsqueeze.d9911.org/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NumSqueeze: тысяча чисел в 156 символах" />
+    <meta property="og:description" content="Сожмите до 1000 чисел от 1 до 300 в короткую строку и верните их обратно. Всё считается в браузере." />
+    <meta property="og:url" content="https://numsqueeze.d9911.org/" />
+    <meta property="og:image" content="https://numsqueeze.d9911.org/src/img/social.png" />
+    <meta property="og:image:alt" content="Гора фруктов с числами и бутылка сока" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="src/img/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="src/img/icon-48x48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="src/img/icon-192x192.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "NumSqueeze",
+        "url": "https://numsqueeze.d9911.org/",
+        "description": "Сожмите до 1000 чисел от 1 до 300 в короткую строку и верните их обратно. Всё считается в браузере.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript.",
+        "inLanguage": ["ru", "en", "es"],
+        "isAccessibleForFree": true
+      }
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-800 font-sans p-6 min-h-screen">
-    <div class="max-w-5xl mx-auto space-y-8">
-      <header class="text-center space-y-2 mt-8">
-        <h1 class="text-3xl font-bold text-slate-900">Сжатие массива чисел (1-300)</h1>
-        <p class="text-slate-500">Алгоритм на базе комбинаторной системы счисления (Base90)</p>
-      </header>
-
-      <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-xl font-semibold mb-4">Интерактивная песочница</h2>
-
-        <div class="flex gap-2 mb-4">
-          <button onclick="generateRandom(50)" class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded hover:bg-indigo-100 text-sm transition-colors">Случайные 50</button>
-          <button onclick="generateRandom(500)" class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded hover:bg-indigo-100 text-sm transition-colors">Случайные 500</button>
+  <body>
+    <a class="skip-link" href="#workbench" data-i18n="skip">К числам</a>
+    <header class="press">
+      <canvas aria-hidden="true"></canvas>
+      <div class="press__top">
+        <p class="brand">NumSqueeze</p>
+        <div class="dropdown" id="language">
+          <span class="sr-only" id="language-label" data-i18n="language">Язык</span>
+          <button class="button dropdown__button" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="language-list" aria-labelledby="language-label language-value"><span id="language-value" data-value>Русский</span></button>
+          <ul class="dropdown__list" id="language-list" role="listbox" aria-labelledby="language-label" hidden></ul>
         </div>
+      </div>
+      <div class="press__words" data-above>
+        <h1 data-i18n="headline">Тысяча чисел в одной бутылке</h1>
+        <p data-i18n="intro">Каждый фрукт это число от 1 до 300. Выжмите гору в короткую строку, а потом верните все числа обратно.</p>
+        <div class="press__buttons">
+          <button class="button button--main" id="squeeze" type="button" disabled>Выжать</button>
+          <button class="button" id="sort" type="button" disabled>Сортировать пузырьком</button>
+        </div>
+        <p class="press__status" data-sort-status></p>
+      </div>
+      <div class="bottle" aria-hidden="true">
+        <svg viewBox="0 0 200 420">
+          <clipPath id="glass"><path d="M78 34h44v62c0 26 62 34 62 88v204a22 22 0 0 1-22 22H38a22 22 0 0 1-22-22V184c0-54 62-62 62-88z" /></clipPath>
+          <g clip-path="url(#glass)"><rect class="bottle__glass" width="200" height="420" /><rect class="bottle__juice" y="60" width="200" height="360" /><rect class="bottle__light" x="28" y="170" width="12" height="210" rx="6" /></g>
+          <rect class="bottle__rim" x="70" y="22" width="60" height="18" rx="6" />
+        </svg>
+        <p class="bottle__label" data-label></p>
+      </div>
+    </header>
 
-        <textarea
-          id="inputArray"
-          rows="3"
-          class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none mb-4 font-mono text-sm"
-          placeholder="Введите числа через запятую (например: 1,300,237,188)"
-        ></textarea>
-
-        <button onclick="runManualTest()" class="w-full bg-indigo-600 text-white font-medium py-3 rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">Сериализовать и проверить</button>
-
-        <div id="manualResult" class="grid grid-cols-3 gap-4 mt-6 hidden transition-all">
-          <div class="p-4 bg-slate-50 rounded-lg text-center border border-slate-100">
-            <div class="text-sm text-slate-500 mb-1">Обычная строка (байт)</div>
-            <div class="text-3xl font-bold text-slate-700" id="resNaive">0</div>
+    <main>
+      <section class="band band--lemon" id="workbench" tabindex="-1">
+        <div class="columns">
+          <div>
+            <h2 data-i18n="your_numbers">Ваши числа</h2>
+            <div class="presets" role="group" aria-label="Взять готовый набор" data-i18n-label="presets">
+              <button class="button" type="button" data-preset="few" data-i18n="preset_few">5 чисел</button>
+              <button class="button" type="button" data-preset="fifty" data-i18n="preset_fifty">50 чисел</button>
+              <button class="button" type="button" data-preset="hundreds" data-i18n="preset_hundreds">300 чисел</button>
+              <button class="button" type="button" data-preset="thousand" data-i18n="preset_thousand">1000 чисел</button>
+              <button class="button" type="button" data-preset="digits" data-i18n="preset_digits">50 цифр</button>
+              <button class="button" type="button" data-preset="triples" data-i18n="preset_triples">Каждое число по 3 раза</button>
+            </div>
+            <label for="numbers" data-i18n="input_label">От 5 до 1000 чисел через запятую или пробел</label>
+            <textarea id="numbers" data-input rows="7" inputmode="numeric" spellcheck="false" aria-describedby="numbers-error"></textarea>
+            <p class="error" id="numbers-error" data-input-error role="alert"></p>
           </div>
-          <div class="p-4 bg-indigo-50 rounded-lg text-center border border-indigo-100">
-            <div class="text-sm text-indigo-600/80 mb-1">Сжатая строка (байт)</div>
-            <div class="text-3xl font-bold text-indigo-600" id="resCompressed">0</div>
-          </div>
-          <div class="p-4 bg-emerald-50 rounded-lg text-center border border-emerald-100">
-            <div class="text-sm text-emerald-600/80 mb-1">Коэффициент сжатия</div>
-            <div class="text-3xl font-bold text-emerald-600" id="resRatio">0x</div>
+          <div>
+            <dl class="figures">
+              <div><dt data-i18n="before">Символов было</dt><dd data-before></dd></div>
+              <div><dt data-i18n="after">Стало</dt><dd data-after></dd></div>
+              <div><dt data-i18n="ratio">Короче, раз</dt><dd data-ratio></dd></div>
+            </dl>
+            <h3 data-i18n="result">Строка</h3>
+            <p class="string" data-output tabindex="0"></p>
+            <p class="string-note" data-i18n="string_note">Это не случайный набор знаков, а номер вашего набора чисел, записанный 89 знаками. Глазами его не прочитать, зато из него возвращаются все числа.</p>
+            <button class="button button--main" type="button" data-copy data-i18n="copy">Скопировать строку</button>
+            <p class="status" data-status role="status"></p>
+            <form data-back-form>
+              <h3 data-i18n="back_title">Обратно в числа</h3>
+              <label for="string" data-i18n="back_label">Вставьте строку, которую сделал этот сайт</label>
+              <textarea id="string" data-back rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="string-error"></textarea>
+              <p class="error" id="string-error" data-back-error role="alert"></p>
+              <button class="button" data-i18n="back_button">Вернуть числа из строки</button>
+            </form>
           </div>
         </div>
       </section>
 
-      <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-        <div class="flex justify-between items-center mb-6">
-          <div>
-            <h2 class="text-xl font-semibold">Набор тестов из ТЗ</h2>
-            <p class="text-sm text-slate-500 mt-1">Проверка граничных случаев и валидация десериализации</p>
-          </div>
-          <button onclick="runAllTests()" class="px-5 py-2.5 bg-slate-800 text-white font-medium rounded-lg hover:bg-slate-700 transition-colors shadow-sm">Запустить все тесты</button>
+      <section class="band band--pink" id="shelf">
+        <div class="shelf__words">
+          <h2 data-i18n="shelf_title">Секрет в полке</h2>
+          <p data-i18n="shelf_text">Поставим на полку все возможные наборы по порядку. Тогда вместо чисел хватит номера банки. Здесь три числа от 1 до 4, и таких наборов ровно 20. Нажимайте на фрукты и смотрите, какая банка ваша.</p>
         </div>
+        <div class="shelf__pick">
+          <div data-pickers></div>
+          <p aria-live="polite"><span data-i18n="shelf_answer">Банка номер</span> <strong data-place></strong></p>
+        </div>
+        <ol class="jars" data-jars></ol>
+        <div class="shelf__notes">
+          <p data-i18n="shelf_real">Для тысячи чисел от 1 до 300 номер банки состоит максимум из 303 цифр. Записываем его 89 разными знаками вместо десяти цифр и получаем не больше 156 символов.</p>
+          <p data-i18n="order_note">Порядок чисел не сохраняется: на полке стоят наборы, а не списки. Поэтому числа возвращаются по возрастанию.</p>
+        </div>
+      </section>
 
-        <div class="overflow-x-auto rounded-lg border border-slate-200">
-          <table class="w-full text-left border-collapse min-w-[800px]">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200">
-                <th class="p-4 text-sm font-semibold text-slate-700">Сценарий (Набор чисел)</th>
-                <th class="p-4 text-sm font-semibold text-slate-700">Длина до</th>
-                <th class="p-4 text-sm font-semibold text-slate-700">Длина после</th>
-                <th class="p-4 text-sm font-semibold text-slate-700">Сжатие</th>
-                <th class="p-4 text-sm font-semibold text-slate-700">Десериализация</th>
-              </tr>
-            </thead>
-            <tbody id="testTableBody" class="divide-y divide-slate-100">
-              <tr>
-                <td colspan="5" class="p-8 text-center text-slate-400 italic">Нажмите «Запустить все тесты», чтобы начать вычисления...</td>
-              </tr>
-            </tbody>
+      <section class="band band--leaf" id="benchmark">
+        <h2 data-i18n="bench_title">Проверка на десяти наборах</h2>
+        <p data-i18n="bench_text">Каждый набор сжимается, восстанавливается и сравнивается с исходным прямо сейчас, в вашем браузере.</p>
+        <div class="table" tabindex="0" role="region" aria-label="Проверка на десяти наборах" data-i18n-label="bench_title">
+          <table>
+            <thead><tr><th scope="col" data-i18n="col_set">Набор</th><th scope="col" data-i18n="before">Символов было</th><th scope="col" data-i18n="after">Стало</th><th scope="col" data-i18n="ratio">Короче, раз</th><th scope="col" data-i18n="col_check">После возврата</th></tr></thead>
+            <tbody></tbody>
           </table>
         </div>
+        <button class="button" type="button" data-run data-i18n="bench_run">Взять новые случайные числа</button>
       </section>
-    </div>
+    </main>
 
-    <script src="js/algorithm.js"></script>
-
-    <script src="js/testRunner.js"></script>
-
-    <script src="js/app.js"></script>
+    <footer class="footer">
+      <nav aria-label="Ссылки проекта" data-i18n-label="footer_nav">
+        <ul>
+          <li><a href="https://github.com/d9911/NumSqueeze/issues" data-i18n="footer_reviews">Отзывы</a></li>
+          <li><a href="https://github.com/d9911/NumSqueeze/commits" data-i18n="footer_history">История проекта</a></li>
+          <li><a href="https://github.com/d9911/NumSqueeze#readme" data-i18n="footer_docs">Документация</a></li>
+        </ul>
+      </nav>
+      <div class="footer__bottom">
+        <p>© <time datetime="2026" data-current-year>2026</time></p>
+        <div class="design-prompt">
+          <div data-design-spot aria-hidden="true"><img src="src/img/icon.svg" width="28" height="28" alt="" draggable="false" /></div>
+          <p data-design-status role="status"></p>
+        </div>
+        <a href="https://d9911.org/" rel="author">Denis Gutsuliak</a>
+      </div>
+    </footer>
   </body>
 </html>

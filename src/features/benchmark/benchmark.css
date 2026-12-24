@@ -1,0 +1,41 @@
+.table {
+  margin: 2rem 0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: 1.0625rem;
+}
+
+th,
+td {
+  padding: 0.65rem 0.75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+thead th {
+  color: var(--lemon);
+  font-weight: 600;
+}
+
+tbody tr {
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+tbody td:nth-child(4) {
+  color: var(--lemon);
+  font-weight: 700;
+}
